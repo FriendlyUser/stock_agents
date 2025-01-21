@@ -13,13 +13,15 @@ extract_tickers_task:
     Saputo Inc
     
     The ticker we are interested in is SAP (Saputo Inc). DO not include tickers like GOOG, or GOOGLE.
+
+    Adjust for the currency changes, if the Currency is CAD, add .TO to the ticker. For example SAP.TO
   expected_output: >
     A list of ticker information directly from the results:
 
     Symbol/Name	Last	Change%	Day Low	Prev. 52 Week Low	Prev. Close
     SAP	22.90 CAD	+0.17%	22.59 CAD	22.65 CAD	22.86 CAD	 
     Saputo Inc
-
+  
     And we want a separate list for just the tickets, SAP/Saputo Inc which is better for searching for tickers and news:
   agent: alert_handler
 
@@ -30,10 +32,19 @@ research_task:
     
     The provided list of tickers is what you should be researching as computed in extract_tickers_task:
      
-    Return the full research on each ticker. If you cannot find any news or other information, please state "No news found". And analyze the financials changes.
+    Return the full research from using yahoo finance and the alert data.
   expected_output: >
     The full research on each ticker including recent news, reasons why the stock is performing or underperforming, focus on recent factors
     and where the stock is going to go.
+
+    For example:
+
+    Symbol/Name	Last	Change%	Day Low	Prev. 52 Week Low	Prev. Close
+    SAP	22.90 CAD	+0.17%	22.59 CAD	22.65 CAD	22.86 CAD	 
+
+    Should be included and we can also include dividend yield.
+
+
   agent: researcher
 
 report_task:

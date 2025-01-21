@@ -1,25 +1,54 @@
 from crewai import Agent, Crew, Process, Task
-from crewai.project import CrewBase, agent, crew, task
+from crewai.project import CrewBase, agent, crew, task, tool
 import os
+import yfinance as yf
+from crewai.tools import BaseTool
+from typing import Type
+from pydantic import BaseModel, Field
 from crewai_tools import (
-
     WebsiteSearchTool,
-
 )
 # If you want to run a snippet of code before or after the crew starts, 
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
 
-web_rag_tool = WebsiteSearchTool(
-    config=dict(
-        embedder={
-            "provider": "google",
-            "config": {
-                "model":  "models/text-embedding-004"
-            }
-        }
-	)
-)
+# web_rag_tool = WebsiteSearchTool(
+#     config=dict(
+#         embedder={
+#             "provider": "google",
+#             "config": {
+#                 "model":  "models/text-embedding-004"
+#             }
+#         }
+# 	)
+# )
+
+
+class YahooFinanceToolInput(BaseModel):
+    """Input schema for YahooFinanceTool.."""
+    argument: str = Field(..., description="Description of the argument.")
+
+class YahooFinanceTool(BaseTool):
+	name: str = "Yahoo Finance Data"
+	description: str = "Uses yahoo finance api to get stock data from a given ticker."
+	args_schema: Type[BaseModel] = YahooFinanceToolInput
+	def _run(self, argument: str) -> str:
+		# Your tool's logic here
+		dat = yf.Ticker(argument)
+		ticker_info = {
+			"info": dat.info,
+			"balancesheet": dat.balancesheet,
+			"calendar": dat.calendar,
+			"earnings": dat.income_stmt,
+			"dividend": dat.dividends,
+			"upgrades_downgrades": dat.upgrades_downgrades
+		}
+		print("data", ticker_info)
+		return ticker_info
+
+yahoo_finance_tool = YahooFinanceTool()
+
+output_yahoo_finance = yahoo_finance_tool._run("SAP")
 @CrewBase
 class StockAgents():
 	"""StockAgents crew"""
@@ -30,8 +59,6 @@ class StockAgents():
 	agents_config = 'config/agents.yaml'
 	tasks_config = 'config/tasks.yaml'
 
-	# If you would like to add tools to your agents, you can learn more about it here:
-	# https://docs.crewai.com/concepts/agents#agent-tools
 	@agent
 	def alert_handler(self) -> Agent:
 		return Agent(
@@ -45,7 +72,8 @@ class StockAgents():
 		return Agent(
 			config=self.agents_config['researcher'],
 			verbose=True,
-			tools=[web_rag_tool]
+			tools=[yahoo_finance_tool]
+			# tools=[web_rag_tool]
 		)
 
 	@agent
@@ -74,7 +102,7 @@ class StockAgents():
 	def extract_tickers_task(self) -> Task:
 		return Task(
 			config=self.tasks_config['extract_tickers_task'],
-			context = {'alerts': self.alerts}
+			# context = {'alerts': self.alerts}
 		)
 
 	@task
@@ -111,7 +139,7 @@ class StockAgents():
 			tasks=self.tasks, # Automatically created by the @task decorator
 			process=Process.sequential,
 			verbose=True,
-			max_rpm = 15,
+			max_rpm = 2,
 			embedder={
 				"provider": "google",
 				"config": {

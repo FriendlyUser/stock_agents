@@ -2,7 +2,7 @@ name: Stock Agent Workflow
 
 on:
   repository_dispatch:
-    types: [run-stock-agent]
+  push:
 
 jobs:
   run_agent:
@@ -30,5 +30,5 @@ jobs:
 
       - name: Run main script
         run: |
-            python -c "import os; import sys; sys.path.insert(0, './stock_agents/src'); from stock_agents.crew import StockAlertCrew; alerts = os.environ.get('ALERTS_DATA'); if alerts: stock_crew = StockAlertCrew(alerts=alerts); result = stock_crew.crew().kickoff(); print(result); else: print('No alerts passed to the action')"
+            crewai run
         working-directory: stock_agents
