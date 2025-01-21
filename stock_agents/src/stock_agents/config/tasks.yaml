@@ -1,0 +1,36 @@
+extract_tickers_task:
+  description: >
+    Your task is to analyze the provided stock alert data.
+    
+    Here is the alert data: {inputs[alerts]}
+
+    Identify the stock tickers mentioned in the alerts. If no tickers are found, please state "No tickers found".
+    Return only a comma-separated list of the ticker symbols.
+  agent: alert_handler
+
+research_task:
+  description: >
+    Use the list of stock tickers provided and perform thorough research online to gather the latest information for each stock.
+    Focus on current news, financial data, recent performance, and analyst ratings.
+    
+    The provided list of tickers is what you should be researching:
+     {extract_tickers_task.output}
+     
+     Return the full research on each ticker
+  agent: researcher
+
+report_task:
+  description: >
+    Based on the research results, create a detailed report summarizing the findings for each stock.
+    The report should be well-structured, clear, and easy to understand. Include key insights and your analysis.
+    
+    Here is the research findings to create your report from: {research_task.output}
+  agent: reporting_analyst
+
+decision_task:
+  description: >
+    Review the final report and make a decision on whether to buy, sell, or hold each stock.
+    Provide a justification for each decision based on the information available in the report.
+    
+    Here is the report to based your decision on: {report_task.output}
+  agent: decision_maker
