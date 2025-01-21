@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import sys
 import warnings
-
+import os
 from stock_agents.crew import StockAgents
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
@@ -16,6 +16,7 @@ def run():
     Run the crew.
     """
     alerts = os.getenv('ALERTS', 'do nothing here')
+    print("What are the alerts?", alerts)
     inputs = {
         'alerts': alerts
     }

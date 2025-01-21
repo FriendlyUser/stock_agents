@@ -1,10 +1,25 @@
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
+import os
+from crewai_tools import (
 
+    WebsiteSearchTool,
+
+)
 # If you want to run a snippet of code before or after the crew starts, 
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
 
+web_rag_tool = WebsiteSearchTool(
+    config=dict(
+        embedder={
+            "provider": "google",
+            "config": {
+                "model":  "models/text-embedding-004"
+            }
+        }
+	)
+)
 @CrewBase
 class StockAgents():
 	"""StockAgents crew"""
@@ -20,62 +35,74 @@ class StockAgents():
 	@agent
 	def alert_handler(self) -> Agent:
 		return Agent(
-			 config=self.agents_config['alert_handler'],
-			verbose=True
+			config=self.agents_config['alert_handler'],
+			verbose=True,
+			
 		)
 
 	@agent
-    def researcher(self) -> Agent:
-        return Agent(
-            config=self.agents_config['researcher'],
-            verbose=True
-        )
+	def researcher(self) -> Agent:
+		return Agent(
+			config=self.agents_config['researcher'],
+			verbose=True,
+			tools=[web_rag_tool]
+		)
+
+	@agent
+	def reporting_analyst(self) -> Agent:
+		return Agent(
+			config=self.agents_config['reporting_analyst'],
+			verbose=True,
+			tools=[]
+		)
 
 	# To learn more about structured task outputs, 
 	# task dependencies, and task callbacks, check out the documentation:
 	# https://docs.crewai.com/concepts/tasks#overview-of-a-task
-    @agent
-    def decision_maker(self) -> Agent:
-        return Agent(
-            config=self.agents_config['decision_maker'],
-            verbose=True
-        )
+	@agent
+	def decision_maker(self) -> Agent:
+		return Agent(
+			config=self.agents_config['decision_maker'],
+			verbose=True
+		)
 
 
-	 # To learn more about structured task outputs,
-    # task dependencies, and task callbacks, check out the documentation:
-    # https://docs.crewai.com/concepts/tasks#overview-of-a-task
-    @task
-    def extract_tickers_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['extract_tickers_task'],
-            # context = {'alerts': self.alerts}
-        )
+	# To learn more about structured task outputs,
+	# task dependencies, and task callbacks, check out the documentation:
+	# https://docs.crewai.com/concepts/tasks#overview-of-a-task
+	@task
+	def extract_tickers_task(self) -> Task:
+		return Task(
+			config=self.tasks_config['extract_tickers_task'],
+			context = {'alerts': self.alerts}
+		)
 
-    @task
-    def research_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['research_task'],
-			context=[extract_tickers_task]
-        )
+	@task
+	def research_task(self) -> Task:
+		return Task(
+			config=self.tasks_config['research_task'],
+			# context=[self.extract_tickers_task]
+		)
 
-    @task
-    def reporting_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['report_task'],
-			context=[research_task]
-        )
-    
-    @task
-    def decision_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['decision_task'],
-			context=[reporting_task]
-        )
+	@task
+	def reporting_task(self) -> Task:
+		return Task(
+			config=self.tasks_config['report_task'],
+			# context=[self.research_task]
+		)
+
+	@task
+	def decision_task(self) -> Task:
+		return Task(
+			config=self.tasks_config['decision_task'],
+			# context=[self.reporting_task]
+		)
 
 	@crew
 	def crew(self) -> Crew:
 		"""Creates the StockAgents crew"""
+		api_key = os.getenv("GEMINI_API_KEY")
+		model_name = os.getenv("MODEL")
 		# To learn how to add knowledge sources to your crew, check out the documentation:
 		# https://docs.crewai.com/concepts/knowledge#what-is-knowledge
 
@@ -84,5 +111,13 @@ class StockAgents():
 			tasks=self.tasks, # Automatically created by the @task decorator
 			process=Process.sequential,
 			verbose=True,
+			max_rpm = 15,
+			embedder={
+				"provider": "google",
+				"config": {
+					"api_key": api_key,
+					"model":  "models/text-embedding-004", 
+				}
+			}
 			# process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
 		)

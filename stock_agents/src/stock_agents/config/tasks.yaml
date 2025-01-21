@@ -12,7 +12,15 @@ extract_tickers_task:
     SAP	22.90 CAD	+0.17%	22.59 CAD	22.65 CAD	22.86 CAD	 
     Saputo Inc
     
-    The ticker we are interested in is SAP (Saputo Inc).
+    The ticker we are interested in is SAP (Saputo Inc). DO not include tickers like GOOG, or GOOGLE.
+  expected_output: >
+    A list of ticker information directly from the results:
+
+    Symbol/Name	Last	Change%	Day Low	Prev. 52 Week Low	Prev. Close
+    SAP	22.90 CAD	+0.17%	22.59 CAD	22.65 CAD	22.86 CAD	 
+    Saputo Inc
+
+    And we want a separate list for just the tickets, SAP/Saputo Inc which is better for searching for tickers and news:
   agent: alert_handler
 
 research_task:
@@ -20,10 +28,12 @@ research_task:
     Use the list of stock tickers provided and perform thorough research online to gather the latest information for each stock.
     Focus on current news, financial data, recent performance, and analyst ratings.
     
-    The provided list of tickers is what you should be researching:
-     {extract_tickers_task.output}
+    The provided list of tickers is what you should be researching as computed in extract_tickers_task:
      
-     Return the full research on each ticker
+    Return the full research on each ticker. If you cannot find any news or other information, please state "No news found". And analyze the financials changes.
+  expected_output: >
+    The full research on each ticker including recent news, reasons why the stock is performing or underperforming, focus on recent factors
+    and where the stock is going to go.
   agent: researcher
 
 report_task:
@@ -31,7 +41,9 @@ report_task:
     Based on the research results, create a detailed report summarizing the findings for each stock.
     The report should be well-structured, clear, and easy to understand. Include key insights and your analysis.
     
-    Here is the research findings to create your report from: {research_task.output}
+    Here is the research findings to create your report is from the research_task
+  expected_output: >
+    The report should be well-structured, clear, and easy to understand. Include key insights and your analysis.
   agent: reporting_analyst
 
 decision_task:
@@ -39,5 +51,7 @@ decision_task:
     Review the final report and make a decision on whether to buy, sell, or hold each stock.
     Provide a justification for each decision based on the information available in the report.
     
-    Here is the report to based your decision on: {report_task.output}
+    Here is the report to based your decision on the output of the report_task
+  expected_output: >
+    We want price targets, whenever the stock is a buy at these levels or we should wait, for 52 week lows, 52 week highs, be patient and indicate if the trend will continue.
   agent: decision_maker
