@@ -23,12 +23,11 @@ jobs:
       - name: Set Alerts Environment Variable
         run: |
           echo "ALERTS_DATA=${{ github.event.client_payload.Alerts }}" >> $GITHUB_ENV
-
+      
       - name: Install Project Dependencies
-        run: uv pip install -e .
-        working-directory: stock_agents
+        run: uv pip install --system -e .
+
 
       - name: Run main script
         run: |
             crewai run
-        working-directory: stock_agents
