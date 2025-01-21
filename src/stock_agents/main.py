@@ -2,6 +2,8 @@
 import sys
 import warnings
 import os
+import tempfile
+import requests
 from stock_agents.crew import StockAgents
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
@@ -10,6 +12,20 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 # crew locally, so refrain from adding unnecessary logic into this file.
 # Replace with inputs you want to test with, it will automatically
 # interpolate any tasks and agents information
+
+def send_file_to_discord(file_path, webhook_url, message=None):
+    """
+    Send a file to a Discord channel using a webhook.
+    """
+    with open(file_path, 'rb') as file_to_send:
+        files = {
+            'file': file_to_send
+        }
+        payload = {
+            'content': message or "Here is the output file"
+        }
+        response = requests.post(webhook_url, data=payload, files=files)
+    return response
 
 def run():
     """
@@ -20,7 +36,19 @@ def run():
     inputs = {
         'alerts': alerts
     }
-    StockAgents().crew().kickoff(inputs=inputs)
+    result = StockAgents().crew().kickoff(inputs=inputs)
+
+    output_content = str(result) if result is not None else "No output returned by StockAgents."
+    with tempfile.NamedTemporaryFile(delete_on_close=False) as fp:
+        fp.write(output_content.encode('utf-8'))
+    
+    # Send the file to Discord via webhook
+    webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
+    if webhook_url:
+        response = send_file_to_discord(output_file, webhook_url, message="StockAgents Output")
+        print(f"Discord response: {response.status_code}, {response.text}")
+    else:
+        print("Discord webhook URL not found in environment variables.")
 
 
 def train():
