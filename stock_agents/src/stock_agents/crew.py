@@ -18,34 +18,60 @@ class StockAgents():
 	# If you would like to add tools to your agents, you can learn more about it here:
 	# https://docs.crewai.com/concepts/agents#agent-tools
 	@agent
-	def researcher(self) -> Agent:
+	def alert_handler(self) -> Agent:
 		return Agent(
-			config=self.agents_config['researcher'],
+			 config=self.agents_config['alert_handler'],
 			verbose=True
 		)
 
 	@agent
-	def reporting_analyst(self) -> Agent:
-		return Agent(
-			config=self.agents_config['reporting_analyst'],
-			verbose=True
-		)
+    def researcher(self) -> Agent:
+        return Agent(
+            config=self.agents_config['researcher'],
+            verbose=True
+        )
 
 	# To learn more about structured task outputs, 
 	# task dependencies, and task callbacks, check out the documentation:
 	# https://docs.crewai.com/concepts/tasks#overview-of-a-task
-	@task
-	def research_task(self) -> Task:
-		return Task(
-			config=self.tasks_config['research_task'],
-		)
+    @agent
+    def decision_maker(self) -> Agent:
+        return Agent(
+            config=self.agents_config['decision_maker'],
+            verbose=True
+        )
 
-	@task
-	def reporting_task(self) -> Task:
-		return Task(
-			config=self.tasks_config['reporting_task'],
-			output_file='report.md'
-		)
+
+	 # To learn more about structured task outputs,
+    # task dependencies, and task callbacks, check out the documentation:
+    # https://docs.crewai.com/concepts/tasks#overview-of-a-task
+    @task
+    def extract_tickers_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['extract_tickers_task'],
+            # context = {'alerts': self.alerts}
+        )
+
+    @task
+    def research_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['research_task'],
+			context=[extract_tickers_task]
+        )
+
+    @task
+    def reporting_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['report_task'],
+			context=[research_task]
+        )
+    
+    @task
+    def decision_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['decision_task'],
+			context=[reporting_task]
+        )
 
 	@crew
 	def crew(self) -> Crew:

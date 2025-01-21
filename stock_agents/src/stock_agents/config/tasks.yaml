@@ -2,10 +2,17 @@ extract_tickers_task:
   description: >
     Your task is to analyze the provided stock alert data.
     
-    Here is the alert data: {inputs[alerts]}
+    Here is the alert data: {alerts}
 
     Identify the stock tickers mentioned in the alerts. If no tickers are found, please state "No tickers found".
     Return only a comma-separated list of the ticker symbols.
+
+    Tickers are formatted like:
+    Symbol/Name	Last	Change%	Day Low	Prev. 52 Week Low	Prev. Close
+    SAP	22.90 CAD	+0.17%	22.59 CAD	22.65 CAD	22.86 CAD	 
+    Saputo Inc
+    
+    The ticker we are interested in is SAP (Saputo Inc).
   agent: alert_handler
 
 research_task:
