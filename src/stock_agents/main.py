@@ -43,7 +43,7 @@ def run():
         fp.write(output_content.encode('utf-8'))
     
     # Send the file to Discord via webhook
-    webhook_url = os.getenv('DISCORD_WEBHOOK_URL')
+    webhook_url = os.getenv('DISCORD_WEBHOOK')
     if webhook_url:
         response = send_file_to_discord(output_file, webhook_url, message="StockAgents Output")
         print(f"Discord response: {response.status_code}, {response.text}")
