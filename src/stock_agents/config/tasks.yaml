@@ -7,14 +7,16 @@ extract_tickers_task:
     Identify the stock tickers mentioned in the alerts. If no tickers are found, please state "No tickers found".
     Return only a comma-separated list of the ticker symbols.
 
-    Tickers are formatted like:
+    Tickers are formatted like: {}
     Symbol/Name	Last	Change%	Day Low	Prev. 52 Week Low	Prev. Close
     SAP	22.90 CAD	+0.17%	22.59 CAD	22.65 CAD	22.86 CAD	 
     Saputo Inc
     
     The ticker we are interested in is SAP (Saputo Inc). DO not include tickers like GOOG, or GOOGLE.
 
-    Adjust for the currency changes, if the Currency is CAD, add .TO to the ticker. For example SAP.TO
+    Adjust for the currency changes, if the Currency is CAD, add .TO to the ticker. For example SAP.TO.
+
+    DO NOT RETURN INFORMATION ABOUT SAP.TO, its an example.
   expected_output: >
     A list of ticker information directly from the results:
 

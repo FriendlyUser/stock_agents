@@ -27,7 +27,7 @@ jobs:
 
       - name: Set Alerts Environment Variable
         run: |
-          echo "ALERTS_DATA<<EOF" >> $GITHUB_ENV
+          echo "ALERTS<<EOF" >> $GITHUB_ENV
           echo "${{ github.event.client_payload.Alerts }}" >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
       
