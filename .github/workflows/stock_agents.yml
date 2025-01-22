@@ -38,3 +38,7 @@ jobs:
       - name: Run main script
         run: |
             crewai run
+
+      - name: Output Discord
+        run: |
+            cat output.txt

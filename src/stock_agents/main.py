@@ -39,9 +39,9 @@ def run():
     result = StockAgents().crew().kickoff(inputs=inputs)
 
     output_content = str(result) if result is not None else "No output returned by StockAgents."
-    with tempfile.NamedTemporaryFile(delete_on_close=True) as fp:
+    with open('output.txt', 'w') as fp:
         fp.write(output_content.encode('utf-8'))
-    
+    print("Are you getting here")
     # Send the file to Discord via webhook
     webhook_url = os.getenv('DISCORD_WEBHOOK')
     if webhook_url:
