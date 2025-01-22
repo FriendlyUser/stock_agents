@@ -4,6 +4,8 @@ on:
   repository_dispatch:
   push:
 
+env:
+  OPENAI_API_KEY : "OPENAI_API_KEY"
 jobs:
   run_agent:
     runs-on: ubuntu-latest

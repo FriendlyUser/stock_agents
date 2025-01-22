@@ -32,7 +32,7 @@ def run():
     Run the crew.
     """
     alerts = os.getenv('ALERTS', 'do nothing here')
-    print("What are the alerts?", alerts)
+
     inputs = {
         'alerts': alerts
     }

@@ -8,6 +8,15 @@ from pydantic import BaseModel, Field
 from crewai_tools import (
     WebsiteSearchTool,
 )
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+model = os.getenv('MODEL')
+llm = ChatGoogleGenerativeAI(model=model,
+                            verbose=True,
+                            temperature=0.5,
+                            goggle_api_key=GEMINI_API_KEY)   
 # If you want to run a snippet of code before or after the crew starts, 
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
@@ -43,7 +52,6 @@ class YahooFinanceTool(BaseTool):
 			"dividend": dat.dividends,
 			"upgrades_downgrades": dat.upgrades_downgrades
 		}
-		print("data", ticker_info)
 		return ticker_info
 
 yahoo_finance_tool = YahooFinanceTool()
@@ -64,6 +72,7 @@ class StockAgents():
 		return Agent(
 			config=self.agents_config['alert_handler'],
 			verbose=True,
+			llm=llm,
 			
 		)
 
@@ -72,7 +81,8 @@ class StockAgents():
 		return Agent(
 			config=self.agents_config['researcher'],
 			verbose=True,
-			tools=[yahoo_finance_tool]
+			tools=[yahoo_finance_tool],
+			llm=llm
 			# tools=[web_rag_tool]
 		)
 
@@ -81,7 +91,8 @@ class StockAgents():
 		return Agent(
 			config=self.agents_config['reporting_analyst'],
 			verbose=True,
-			tools=[]
+			tools=[],
+			llm=llm,
 		)
 
 	# To learn more about structured task outputs, 
@@ -91,7 +102,8 @@ class StockAgents():
 	def decision_maker(self) -> Agent:
 		return Agent(
 			config=self.agents_config['decision_maker'],
-			verbose=True
+			verbose=True,
+			llm=llm,
 		)
 
 
@@ -140,6 +152,7 @@ class StockAgents():
 			process=Process.sequential,
 			verbose=True,
 			max_rpm = 2,
+			llm=llm,
 			embedder={
 				"provider": "google",
 				"config": {
