@@ -9,14 +9,13 @@ from crewai_tools import (
     WebsiteSearchTool,
 )
 
-from langchain_google_genai import ChatGoogleGenerativeAI
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 model = os.getenv('MODEL')
-llm = ChatGoogleGenerativeAI(model=model,
-                            verbose=True,
-                            temperature=0.5,
-                            goggle_api_key=GEMINI_API_KEY)   
+# llm = ChatGoogleGenerativeAI(model=model,
+#                             verbose=True,
+#                             temperature=0.5,
+#                             goggle_api_key=GEMINI_API_KEY)   
 # If you want to run a snippet of code before or after the crew starts, 
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
@@ -72,7 +71,7 @@ class StockAgents():
 		return Agent(
 			config=self.agents_config['alert_handler'],
 			verbose=True,
-			llm=llm,
+			# llm=llm,
 			
 		)
 
@@ -82,7 +81,7 @@ class StockAgents():
 			config=self.agents_config['researcher'],
 			verbose=True,
 			tools=[yahoo_finance_tool],
-			llm=llm
+			# llm=llm
 			# tools=[web_rag_tool]
 		)
 
@@ -92,7 +91,7 @@ class StockAgents():
 			config=self.agents_config['reporting_analyst'],
 			verbose=True,
 			tools=[],
-			llm=llm,
+			# llm=llm,
 		)
 
 	# To learn more about structured task outputs, 
@@ -103,7 +102,7 @@ class StockAgents():
 		return Agent(
 			config=self.agents_config['decision_maker'],
 			verbose=True,
-			llm=llm,
+			# llm=llm,
 		)
 
 
@@ -152,7 +151,7 @@ class StockAgents():
 			process=Process.sequential,
 			verbose=True,
 			max_rpm = 2,
-			llm=llm,
+			# llm=llm,
 			embedder={
 				"provider": "google",
 				"config": {

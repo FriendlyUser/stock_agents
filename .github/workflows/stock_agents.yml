@@ -5,7 +5,10 @@ on:
   push:
 
 env:
-  OPENAI_API_KEY : "OPENAI_API_KEY"
+  MODEL: ${{ secrets.OPENAI_API_KEY }}
+  DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
 jobs:
   run_agent:
     runs-on: ubuntu-latest
