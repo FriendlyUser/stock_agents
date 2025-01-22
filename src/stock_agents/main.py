@@ -37,18 +37,23 @@ def run():
         'alerts': alerts
     }
     result = StockAgents().crew().kickoff(inputs=inputs)
+    print("what is output_content", result)
+    try:
+        output_content = str(result) if result is not None else "No output returned by StockAgents."
 
-    output_content = str(result) if result is not None else "No output returned by StockAgents."
-    with open('output.txt', 'w') as fp:
-        fp.write(output_content.encode('utf-8'))
-    print("Are you getting here")
-    # Send the file to Discord via webhook
-    webhook_url = os.getenv('DISCORD_WEBHOOK')
-    if webhook_url:
-        response = send_file_to_discord(output_file, webhook_url, message="StockAgents Output")
-        print(f"Discord response: {response.status_code}, {response.text}")
-    else:
-        print("Discord webhook URL not found in environment variables.")
+        with open('output.txt', 'w') as fp:
+            fp.write(output_content.encode('utf-8'))
+        print("Are you getting here")
+        # Send the file to Discord via webhook
+        webhook_url = os.getenv('DISCORD_WEBHOOK')
+        if webhook_url:
+            response = send_file_to_discord(output_file, webhook_url, message="StockAgents Output")
+            print(f"Discord response: {response.status_code}, {response.text}")
+        else:
+            print("Discord webhook URL not found in environment variables.")
+
+    except Exception as e:
+        print("result", result)
 
 
 def train():
