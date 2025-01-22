@@ -49,13 +49,12 @@ class YahooFinanceTool(BaseTool):
 			"calendar": dat.calendar,
 			"earnings": dat.income_stmt,
 			"dividend": dat.dividends,
-			"upgrades_downgrades": dat.upgrades_downgrades
+			# "upgrades_downgrades": dat.upgrades_downgrades
 		}
 		return ticker_info
 
 yahoo_finance_tool = YahooFinanceTool()
 
-output_yahoo_finance = yahoo_finance_tool._run("SAP")
 @CrewBase
 class StockAgents():
 	"""StockAgents crew"""
@@ -150,7 +149,7 @@ class StockAgents():
 			tasks=self.tasks, # Automatically created by the @task decorator
 			process=Process.sequential,
 			verbose=True,
-			max_rpm = 2,
+			max_rpm = 10,
 			# llm=llm,
 			embedder={
 				"provider": "google",
