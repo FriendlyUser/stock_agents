@@ -6,6 +6,8 @@ import tempfile
 import requests
 
 from langtrace_python_sdk import langtrace
+from dotenv import load_dotenv
+load_dotenv()
 LANGTRACE_API_KEY = os.getenv("LANGTRACE_API_KEY")
 langtrace.init(api_key=LANGTRACE_API_KEY)
 
