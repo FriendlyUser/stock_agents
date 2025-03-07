@@ -34,21 +34,6 @@ model = os.getenv('MODEL')
 # )
 
 
-def rate_limit(calls_per_second: float):
-    """Limits the number of function calls to a specified rate."""
-    def decorator(func):
-        last_called = 0.0  # Initialize last_called in the closure
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            nonlocal last_called  # Declare last_called as nonlocal
-            elapsed = time.time() - last_called
-            if elapsed < (1 / calls_per_second):
-                time.sleep((1 / calls_per_second) - elapsed)
-            last_called = time.time()
-            return func(*args, **kwargs)
-        return wrapper
-    return decorator
-
 class YahooFinanceToolInput(BaseModel):
     """Input schema for YahooFinanceTool.."""
     argument: str = Field(..., description="Description of the argument.")
@@ -58,9 +43,9 @@ class YahooFinanceTool(BaseTool):
 	description: str = "Uses yahoo finance api to get stock data from a given ticker."
 	args_schema: Type[BaseModel] = YahooFinanceToolInput
 
-	@rate_limit(0.5)  # Limit to 0.5 calls per second (adjust as needed)
 	def _run(self, argument: str) -> str:
 		# Your tool's logic here
+		time.sleep(5)
 		dat = yf.Ticker(argument)
 		ticker_info = {
 			"info": dat.info,
