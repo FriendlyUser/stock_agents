@@ -28,15 +28,21 @@ jobs:
           echo "ALERTS<<EOF" >> $GITHUB_ENV
           echo "${{ github.event.client_payload.Alerts }}" >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
-      
+
+
       - name: Install Project Dependencies
         run: uv pip install --system -e .
-
 
       - name: Run main script
         run: |
             crewai run
 
-      - name: Output Discord
+      - name: Create Alerts File
         run: |
-            cat output.txt
+          echo "${{ github.event.client_payload.Alerts }}" > alerts.txt
+
+      - name: Upload Alerts Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: alerts
+          path: alerts.txt
