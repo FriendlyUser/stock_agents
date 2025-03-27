@@ -42,7 +42,7 @@ jobs:
           echo "${{ github.event.client_payload.Alerts }}" > alerts.txt
 
       - name: Upload Alerts Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: alerts
           path: alerts.txt
